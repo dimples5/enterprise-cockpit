@@ -2,76 +2,177 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1"
+    />
     <title>创经智库 · 经营管理工作台 V1.0</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
     <div class="app">
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
       <aside class="sidebar" id="sidebar">
+        <button
+          class="nav-toggle"
+          id="navToggle"
+          type="button"
+          title="收起菜单"
+          aria-label="收起或展开侧栏"
+          aria-expanded="true"
+        >
+          <svg class="nav-toggle-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M9.8 3.5 6.2 8l3.6 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <div class="brand">
-          <div class="brand-mark">创</div>
-          <h1>创经智库</h1>
-          <p>经营管理工作台 V1.0<br />合同签订 · 经营跟进驾驶舱</p>
+          <div class="brand-row">
+            <div class="brand-mark" title="创经智库">创</div>
+            <div class="brand-copy">
+              <h1>创经智库</h1>
+              <p class="brand-ver">经营管理工作台 V1.0</p>
+            </div>
+          </div>
+          <p class="brand-desc">合同签订 · 经营跟进驾驶舱</p>
         </div>
 
         <div class="role-switch" id="roleSwitch" role="group" aria-label="视图角色">
-          <button type="button" class="role-btn active" data-role="boss">老板视图</button>
-          <button type="button" class="role-btn" data-role="staff">员工视图</button>
+          <button type="button" class="role-btn active" data-role="boss" title="老板视图">
+            <span class="role-short">老板</span>
+            <span class="role-full">老板视图</span>
+          </button>
+          <button type="button" class="role-btn" data-role="staff" title="员工视图">
+            <span class="role-short">员工</span>
+            <span class="role-full">员工视图</span>
+          </button>
         </div>
 
         <nav class="nav" id="nav">
-          <button class="nav-btn active" data-view="dashboard">
-            <span class="dot"></span>经营驾驶舱
-          </button>
-          <button class="nav-btn" data-view="todos">
-            <span class="dot"></span>章总待办
-            <em class="nav-badge" id="todoBadge">0</em>
-          </button>
-          <button class="nav-btn" data-view="ledger">
-            <span class="dot"></span>合同台账
-          </button>
-          <button class="nav-btn" data-view="entities">
-            <span class="dot"></span>签约主体
-          </button>
-          <button class="nav-btn" data-view="workbench">
-            <span class="dot"></span>员工工作台
-            <em class="nav-badge soft" id="taskBadge">0</em>
-          </button>
+          <div class="nav-group">
+            <div class="nav-label">经营监测</div>
+            <button class="nav-btn active" data-view="dashboard" title="经营驾驶舱">
+              <span class="nav-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.2"/>
+                  <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.2"/>
+                  <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.2"/>
+                  <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+              </span>
+              <span class="nav-text">经营驾驶舱</span>
+            </button>
+            <button class="nav-btn" data-view="todos" title="章总待办">
+              <span class="nav-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 3.5h9v10.2a.8.8 0 0 1-.8.8H4.3a.8.8 0 0 1-.8-.8V3.5Z" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M5.5 6.2h5M5.5 8.5h5M5.5 10.8h3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M6 2.8h4v1.6H6V2.8Z" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+              </span>
+              <span class="nav-text">章总待办</span>
+              <em class="nav-badge" id="todoBadge">0</em>
+            </button>
+            <button class="nav-btn" data-view="ledger" title="合同台账">
+              <span class="nav-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 3.2h10v9.6H3V3.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M5.2 6h5.6M5.2 8.2h5.6M5.2 10.4h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="nav-text">合同台账</span>
+            </button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-label">业务分析</div>
+            <button class="nav-btn" data-view="entities" title="签约主体">
+              <span class="nav-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.2 12.5V6.8L8 3.5l4.8 3.3v5.7" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M6.2 12.5V9h3.6v3.5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="nav-text">签约主体</span>
+            </button>
+            <button class="nav-btn" data-view="workbench" title="员工工作台">
+              <span class="nav-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="5.2" r="2.4" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M3.2 13c0-2.4 2.1-4 4.8-4s4.8 1.6 4.8 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="nav-text">员工工作台</span>
+              <em class="nav-badge soft" id="taskBadge">0</em>
+            </button>
+          </div>
         </nav>
 
         <div class="sidebar-foot">
-          <strong>数据截止</strong>
-          <span id="asOfLabel">2026-11-26</span>
-          <div class="live-clock" id="liveClock">—</div>
-          <button class="btn btn-ghost sidebar-refresh" id="refreshBtn" type="button">
-            刷新看板
+          <div class="foot-meta">
+            <span class="foot-label">截止</span>
+            <span class="foot-date" id="asOfLabel">2026-11-26</span>
+            <span class="foot-sep">·</span>
+            <span class="live-clock" id="liveClock">--:--</span>
+          </div>
+          <button class="foot-refresh" id="refreshBtn" type="button" title="刷新看板" aria-label="刷新看板">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M13.2 8a5.2 5.2 0 1 1-1.3-3.4"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              />
+              <path
+                d="M13.2 3.2v3.2H10"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
         </div>
       </aside>
 
       <main class="main">
         <div class="topbar">
-          <div>
-            <button class="btn mobile-nav-toggle" id="menuBtn" type="button">菜单</button>
-            <h2 id="viewTitle">经营驾驶舱</h2>
-            <div class="sub" id="viewSub">一页看清签约进度、待签金额与需要决策事项</div>
+          <div class="topbar-left">
+            <button class="btn mobile-nav-toggle" id="menuBtn" type="button" aria-label="打开菜单">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              <span class="menu-btn-text">菜单</span>
+            </button>
+            <div class="topbar-title-block">
+              <div class="breadcrumb">
+                <span class="crumb muted desktop-only">工作台</span>
+                <span class="crumb-sep desktop-only">/</span>
+                <span class="crumb current" id="viewTitle">经营驾驶舱</span>
+              </div>
+              <div class="sub" id="viewSub">一页看清签约进度、待签金额与需要决策事项</div>
+            </div>
           </div>
           <div class="topbar-actions">
             <button class="chip search-trigger" id="cmdOpenBtn" type="button" title="Ctrl / ⌘ + K">
-              ⌕ 全局搜索 <kbd>⌘K</kbd>
+              <span class="chip-ico">⌕</span><span class="hide-xs">搜索</span> <kbd class="desktop-only">⌘K</kbd>
             </button>
-            <span class="chip" id="itemCountChip">涉及事项 21 项</span>
-            <span class="chip pulse-chip" id="alertChip">预警 0</span>
-            <button class="btn" id="favOnlyBtn" type="button">仅看收藏</button>
+            <button class="chip meta-chip" id="itemCountChip" type="button" title="查看全部合同台账">
+              事项 21
+            </button>
+            <button class="chip pulse-chip" id="alertChip" type="button" title="查看风险预警">
+              预警 0
+            </button>
+            <span class="toolbar-divider desktop-only"></span>
+            <button class="btn" id="favOnlyBtn" type="button">
+              <span class="hide-xs">仅看</span>收藏
+            </button>
             <button class="btn btn-primary" id="copySummaryBtn" type="button">
-              复制经营摘要
+              <span class="hide-xs">复制</span>摘要
             </button>
           </div>
         </div>
@@ -80,7 +181,7 @@
         <section class="view active" id="view-dashboard">
           <div class="grid grid-5" id="kpiGrid"></div>
 
-          <div class="grid dash-mid" style="margin-top: 16px">
+          <div class="grid dash-mid section-gap">
             <div class="panel">
               <div class="panel-hd">
                 <h3>签约转化漏斗</h3>
@@ -101,7 +202,7 @@
               </div>
             </div>
 
-            <div class="panel">
+            <div class="panel alert-panel" id="alertPanel">
               <div class="panel-hd">
                 <h3>风险预警中心</h3>
                 <button class="btn btn-ghost" data-jump="todos" type="button">去处理</button>
@@ -110,7 +211,7 @@
             </div>
           </div>
 
-          <div class="grid dash-bottom" style="margin-top: 16px">
+          <div class="grid dash-bottom section-gap">
             <div class="panel">
               <div class="panel-hd">
                 <h3>固定金额趋势</h3>
@@ -142,7 +243,7 @@
             </div>
           </div>
 
-          <div class="panel" style="margin-top: 16px">
+          <div class="panel section-gap">
             <div class="panel-hd">
               <h3>近期重点待办</h3>
               <div class="hd-actions">
@@ -160,7 +261,7 @@
         <!-- 章总待办 -->
         <section class="view" id="view-todos">
           <div class="todo-summary" id="todoSummary"></div>
-          <div class="panel" style="margin-top: 14px">
+          <div class="panel section-gap">
             <div class="panel-hd">
               <h3>按老板行动分类</h3>
               <span class="hint">可标记「今日已处理」，状态仅保存在本机</span>
@@ -205,7 +306,7 @@
                 <button class="btn" id="clearFilterBtn" type="button">清空筛选</button>
                 <button class="btn" id="exportCsvBtn" type="button">导出 CSV</button>
               </div>
-              <div class="table-wrap">
+              <div class="table-wrap desktop-table">
                 <table>
                   <thead>
                     <tr>
@@ -222,6 +323,7 @@
                   <tbody id="ledgerBody"></tbody>
                 </table>
               </div>
+              <div class="ledger-cards" id="ledgerCards" aria-label="合同卡片列表"></div>
             </div>
           </div>
         </section>
@@ -236,12 +338,9 @@
               </div>
               <div class="panel-bd">
                 <div class="chart chart-tall" id="entityPageChart"></div>
-                <div
-                  class="detail-item"
-                  style="margin-top: 16px; background: var(--teal-soft); border-color: transparent"
-                >
+                <div class="detail-item entity-total-card">
                   <div class="k">固定金额已签 + 待签合计（不含暂缓项）</div>
-                  <div class="v" style="font-size: 1.4rem" id="entityTotal">131.7 万元</div>
+                  <div class="v entity-total-value" id="entityTotal">131.7 万元</div>
                 </div>
               </div>
             </div>
@@ -251,7 +350,7 @@
                 <span class="hint">点击主体或图表筛选</span>
               </div>
               <div class="panel-bd">
-                <div class="tabs" id="entityTabs" style="margin-bottom: 12px"></div>
+                <div class="tabs entity-tabs" id="entityTabs"></div>
                 <div class="mini-cards" id="entityContracts"></div>
               </div>
             </div>
@@ -261,7 +360,7 @@
         <!-- 员工工作台 -->
         <section class="view" id="view-workbench">
           <div class="grid workbench-top" id="workbenchStats"></div>
-          <div class="grid grid-2" style="margin-top: 16px">
+          <div class="grid grid-2 section-gap">
             <div class="panel">
               <div class="panel-hd">
                 <h3>今日 / 本周任务</h3>
@@ -278,8 +377,8 @@
               </div>
               <div class="panel-bd">
                 <div class="mini-cards" id="quickLinks"></div>
-                <div class="focus-list" id="focusList" style="margin-top: 14px"></div>
-                <p class="disclaimer" style="margin-top: 14px">
+                <div class="focus-list" id="focusList"></div>
+                <p class="disclaimer">
                   员工端原则：每天只维护自己的工作记录；客户、项目、合同通过关联自动汇总，不再重复填表。
                 </p>
               </div>
@@ -305,9 +404,7 @@
         </div>
         <div class="modal-bd">
           <div class="detail-grid" id="modalBody"></div>
-          <div class="panel-hd" style="padding-left: 0; padding-right: 0">
-            <h3>跟进时间线</h3>
-          </div>
+          <div class="drawer-section-title">跟进时间线</div>
           <div class="timeline" id="modalTimeline"></div>
         </div>
       </div>

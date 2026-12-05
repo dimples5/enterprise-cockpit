@@ -4,6 +4,7 @@
   const PIN_KEY = 'cjzk-pins-v1';
   const HANDLED_KEY = 'cjzk-handled-todos-v1';
   const FAV_ONLY_KEY = 'cjzk-fav-only-v1';
+  const NAV_COLLAPSED_KEY = 'cjzk-nav-collapsed-v1';
 
   const STATUS_MAP = {
     signed: { label: '已签订', cls: 'badge-signed', bucketHint: 'signed' },
@@ -198,56 +199,74 @@
     });
   }
 
-  function ringSvg(percent, color = '#0f766e') {
+  function ringSvg(percent, color = '#171717') {
     const p = Math.max(0, Math.min(100, percent));
     const r = 20;
     const c = 2 * Math.PI * r;
     const offset = c - (p / 100) * c;
     return `<svg class="kpi-ring" viewBox="0 0 54 54" aria-hidden="true">
-      <circle cx="27" cy="27" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="#e5e6eb" stroke-width="6"/>
       <circle cx="27" cy="27" r="${r}" fill="none" stroke="${color}" stroke-width="6"
         stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
         transform="rotate(-90 27 27)"/>
-      <text x="27" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#132033">${p}%</text>
+      <text x="27" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">${p}%</text>
     </svg>`;
   }
+
+  const CHART_TEXT = '#8c8c8c';
+  const CHART_AXIS = '#e6e6e6';
+  const CHART_SPLIT = '#f0f0f0';
+  const TOOLTIP = {
+    backgroundColor: '#ffffff',
+    borderColor: '#e6e6e6',
+    textStyle: { color: '#333', fontSize: 12 },
+    extraCssText: 'box-shadow:0 4px 14px rgba(0,0,0,.08);border-radius:9px;',
+  };
 
   function renderKpis() {
     const k = DATA.kpis;
     const rate = Math.round((k.signedCount / k.totalItems) * 100);
     const pendingBoss = DATA.bossTodos.priority.length + DATA.bossTodos.coordinate.length;
     $('#kpiGrid').innerHTML = `
-      <div class="panel kpi" data-kpi="all">
+      <div class="panel kpi" data-kpi="all" tabindex="0" role="button">
         <div class="label">涉及项目事项</div>
-        <div class="value">${k.totalItems}<span style="font-size:.95rem"> 项</span>
-          <span class="delta flat">全量</span></div>
-        <div class="meta">点击查看全部台账</div>
+        <div class="value">${k.totalItems}<span class="unit">项</span></div>
+        <div class="meta-row">
+          <div class="meta">点击查看全部台账</div>
+          <span class="delta flat">全量</span>
+        </div>
       </div>
-      <div class="panel kpi signed" data-kpi="signed">
+      <div class="panel kpi" data-kpi="signed" tabindex="0" role="button">
         <div class="label">已完成双方盖章</div>
-        <div class="value">${k.signedCount}<span style="font-size:.95rem"> 项</span>
-          <span class="delta up">+${k.signedFixedWan}万</span></div>
-        <div class="meta">已签固定金额 ${k.signedFixedWan} 万</div>
+        <div class="value">${k.signedCount}<span class="unit">项</span></div>
+        <div class="meta-row">
+          <div class="meta">已签固定金额 ${k.signedFixedWan} 万</div>
+          <span class="delta up">+${k.signedFixedWan}万</span>
+        </div>
       </div>
-      <div class="panel kpi pending" data-kpi="advancing">
+      <div class="panel kpi" data-kpi="advancing" tabindex="0" role="button">
         <div class="label">待签订及推进</div>
-        <div class="value">${k.advancingCount}<span style="font-size:.95rem"> 项</span>
-          <span class="delta up">${k.pendingFixedWan}万</span></div>
-        <div class="meta">待签固定金额（复核口径）</div>
+        <div class="value">${k.advancingCount}<span class="unit">项</span></div>
+        <div class="meta-row">
+          <div class="meta">待签固定金额（复核口径）</div>
+          <span class="delta up">${k.pendingFixedWan}万</span>
+        </div>
       </div>
-      <div class="panel kpi warn" data-kpi="deferred">
+      <div class="panel kpi" data-kpi="deferred" tabindex="0" role="button">
         <div class="label">暂缓 / 终止及其他</div>
-        <div class="value">${k.deferredCount}<span style="font-size:.95rem"> 项</span>
-          <span class="delta down">需关注</span></div>
-        <div class="meta">含渠道自签、提篮子等</div>
+        <div class="value">${k.deferredCount}<span class="unit">项</span></div>
+        <div class="meta-row">
+          <div class="meta">含渠道自签、提篮子等</div>
+          <span class="delta down">需关注</span>
+        </div>
       </div>
-      <div class="panel kpi" data-kpi="boss">
+      <div class="panel kpi kpi-rate" data-kpi="boss" tabindex="0" role="button">
         <div class="kpi-ring-wrap">
           ${ringSvg(rate)}
           <div>
             <div class="label">签约转化率</div>
-            <div class="value" style="font-size:1.55rem;margin:6px 0">${rate}%</div>
-            <div class="meta">章总待决策 ${pendingBoss} 项 · 点击进待办</div>
+            <div class="value">${rate}%</div>
+            <div class="meta">章总待决策 ${pendingBoss} 项</div>
           </div>
         </div>
       </div>
@@ -258,8 +277,9 @@
     const chart = ensureChart('funnelChart');
     if (!chart) return;
     chart.setOption({
-      color: ['#0f766e', '#0d9488', '#14b8a6', '#5eead4', '#99f6e4'],
-      tooltip: { trigger: 'item', formatter: '{b}：{c} 项' },
+      color: ['#171717', '#333333', '#555555', '#8c8c8c', '#b3b3b3'],
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'item', formatter: '{b}：{c} 项', ...TOOLTIP },
       series: [
         {
           type: 'funnel',
@@ -268,9 +288,9 @@
           minSize: '20%',
           maxSize: '100%',
           sort: 'descending',
-          gap: 4,
+          gap: 3,
           label: { show: true, position: 'inside', formatter: '{b}\n{c}', color: '#fff', fontSize: 12 },
-          itemStyle: { borderColor: '#fff', borderWidth: 1 },
+          itemStyle: { borderColor: '#fff', borderWidth: 2 },
           data: DATA.pipeline.map((p) => ({ name: p.label, value: p.count, key: p.key })),
         },
       ],
@@ -290,24 +310,57 @@
   function renderDonut() {
     const chart = ensureChart('donutChart');
     if (!chart) return;
-    const colors = ['#0f766e', '#1d4f91', '#b45309', '#059669', '#64748b'];
+    const colors = ['#171717', '#51966d', '#a65a1c', '#3b5f99', '#8c8c8c'];
+    const total = DATA.kpis.statusBreakdown.reduce((s, i) => s + i.count, 0);
     chart.setOption({
       color: colors,
-      tooltip: { trigger: 'item' },
-      legend: { bottom: 0, textStyle: { fontSize: 11 } },
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'item', ...TOOLTIP },
+      legend: {
+        bottom: 0,
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: { fontSize: 11, color: CHART_TEXT },
+      },
       series: [
         {
           type: 'pie',
-          radius: ['42%', '68%'],
-          center: ['50%', '44%'],
+          radius: ['48%', '70%'],
+          center: ['50%', '42%'],
           avoidLabelOverlap: true,
-          itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { borderRadius: 3, borderColor: '#fff', borderWidth: 2 },
           label: { show: false },
           data: DATA.kpis.statusBreakdown.map((s) => ({
             name: s.label,
             value: s.count,
             key: s.key,
           })),
+        },
+      ],
+      graphic: [
+        {
+          type: 'text',
+          left: 'center',
+          top: '34%',
+          style: {
+            text: String(total),
+            fill: '#111111',
+            fontSize: 22,
+            fontWeight: 700,
+            align: 'center',
+          },
+        },
+        {
+          type: 'text',
+          left: 'center',
+          top: '46%',
+          style: {
+            text: '事项',
+            fill: '#8c8c8c',
+            fontSize: 11,
+            align: 'center',
+          },
         },
       ],
     });
@@ -330,21 +383,43 @@
     if (!chart) return;
     const t = DATA.monthlyTrend;
     chart.setOption({
-      color: ['#0f766e', '#f59e0b'],
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['已签固定金额', '待签固定金额'], top: 0, textStyle: { fontSize: 11 } },
+      color: ['#171717', '#a65a1c'],
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', ...TOOLTIP },
+      legend: {
+        data: ['已签固定金额', '待签固定金额'],
+        top: 0,
+        textStyle: { fontSize: 11, color: CHART_TEXT },
+      },
       grid: { left: 40, right: 16, top: 36, bottom: 28 },
-      xAxis: { type: 'category', data: t.months, axisLine: { lineStyle: { color: '#cbd5e1' } } },
-      yAxis: { type: 'value', name: '万元', splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0' } } },
+      xAxis: {
+        type: 'category',
+        data: t.months,
+        axisLine: { lineStyle: { color: CHART_AXIS } },
+        axisLabel: { color: CHART_TEXT },
+      },
+      yAxis: {
+        type: 'value',
+        name: '万元',
+        nameTextStyle: { color: CHART_TEXT },
+        axisLabel: { color: CHART_TEXT },
+        splitLine: { lineStyle: { type: 'dashed', color: CHART_SPLIT } },
+      },
       series: [
-        { name: '已签固定金额', type: 'bar', barWidth: 14, data: t.signed, itemStyle: { borderRadius: [4, 4, 0, 0] } },
+        {
+          name: '已签固定金额',
+          type: 'bar',
+          barWidth: 14,
+          data: t.signed,
+          itemStyle: { borderRadius: [3, 3, 0, 0], color: '#171717' },
+        },
         {
           name: '待签固定金额',
           type: 'line',
           smooth: true,
-          symbolSize: 7,
+          symbolSize: 6,
           data: t.pending,
-          areaStyle: { color: 'rgba(245,158,11,0.12)' },
+          areaStyle: { color: 'rgba(166,90,28,0.08)' },
         },
       ],
     });
@@ -354,27 +429,36 @@
     const chart = ensureChart(domId);
     if (!chart) return;
     chart.setOption({
-      color: ['#0f766e', '#99f6e4'],
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['已签', '待签'], top: 0, textStyle: { fontSize: 11 } },
+      color: ['#51966d', '#555555'],
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', ...TOOLTIP },
+      legend: { data: ['已签', '待签'], top: 0, textStyle: { fontSize: 11, color: CHART_TEXT } },
       grid: { left: 70, right: 16, top: 36, bottom: 24 },
-      xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0' } } },
-      yAxis: { type: 'category', data: DATA.entities.map((e) => e.name).reverse() },
+      xAxis: {
+        type: 'value',
+        axisLabel: { color: CHART_TEXT },
+        splitLine: { lineStyle: { type: 'dashed', color: CHART_SPLIT } },
+      },
+      yAxis: {
+        type: 'category',
+        data: DATA.entities.map((e) => e.name).reverse(),
+        axisLabel: { color: CHART_TEXT },
+        axisLine: { lineStyle: { color: CHART_AXIS } },
+      },
       series: [
         {
           name: '已签',
           type: 'bar',
           stack: 'total',
-          barWidth: 16,
+          barWidth: 14,
           data: [...DATA.entities.map((e) => e.signed)].reverse(),
-          itemStyle: { borderRadius: [0, 0, 0, 0] },
         },
         {
           name: '待签',
           type: 'bar',
           stack: 'total',
           data: [...DATA.entities.map((e) => e.pending)].reverse(),
-          itemStyle: { borderRadius: [0, 6, 6, 0] },
+          itemStyle: { borderRadius: [0, 4, 4, 0] },
         },
       ],
     });
@@ -391,35 +475,46 @@
 
   function renderAlerts() {
     $('#alertChip').textContent = `预警 ${DATA.alerts.length}`;
+    const levelText = { high: '高优', medium: '中优', low: '提示' };
     $('#alertList').innerHTML = DATA.alerts
       .map(
         (a) => `
       <article class="alert-item ${a.level}" data-alert="${a.id}">
-        <div class="level">${a.level === 'high' ? '高优' : a.level === 'medium' ? '中优' : '提示'}</div>
+        <div class="alert-head">
+          <span class="level ${a.level}">${levelText[a.level] || '提示'}</span>
+          <span class="alert-act">${a.action} →</span>
+        </div>
         <strong>${a.title}</strong>
         <p>${a.desc}</p>
-        <div class="alert-act">${a.action} →</div>
       </article>`
       )
       .join('');
   }
 
   function renderActivity() {
-    $('#activityFeed').innerHTML = DATA.activities
+    const typeMap = {
+      signed: { label: '已签订', cls: 'badge-signed' },
+      follow: { label: '跟进', cls: 'badge-draft' },
+      boss: { label: '待确认', cls: 'badge-pending' },
+      risk: { label: '风险', cls: 'badge-term' },
+      defer: { label: '暂缓', cls: 'badge-defer' },
+    };
+    $('#activityFeed').innerHTML = `<div class="activity-list">${DATA.activities
       .map((a) => {
-        const type =
-          a.type === 'risk' ? 'risk' : a.type === 'signed' ? 'signed' : a.type === 'boss' ? 'boss' : '';
+        const t = typeMap[a.type] || { label: '动态', cls: 'badge-none' };
         return `
-        <div class="tl-item" data-open="${a.contractId}">
-          <div class="tl-dot ${type}"></div>
-          <div class="tl-body">
-            <div class="when">${a.time}</div>
-            <div class="what">${a.text}</div>
-            <div class="who">${a.actor}</div>
+        <div class="activity-item" data-open="${a.contractId}">
+          <div>
+            <div class="title">${a.text}</div>
+            <div class="meta">
+              <span class="time">${a.time}</span>
+              <span class="actor">${a.actor}</span>
+            </div>
           </div>
+          <span class="badge ${t.cls} type-tag">${t.label}</span>
         </div>`;
       })
-      .join('');
+      .join('')}</div>`;
   }
 
   function todoCard(c) {
@@ -490,7 +585,16 @@
     });
 
     if (!rows.length) {
-      $('#ledgerBody').innerHTML = `<tr><td colspan="8"><div class="empty">没有匹配的合同记录</div></td></tr>`;
+      let emptyTip = '没有匹配的合同记录';
+      if (state.favOnly) {
+        emptyTip =
+          '当前为「仅看收藏」，暂无收藏合同。可点击右上角「收藏中」关闭，或先在台账中点 ★ 收藏。';
+      } else if (state.query.trim() || state.filter !== 'all' || state.status !== 'all') {
+        emptyTip = '当前筛选条件下没有合同，可点击「清空筛选」重置。';
+      }
+      $('#ledgerBody').innerHTML = `<tr><td colspan="8"><div class="empty">${emptyTip}</div></td></tr>`;
+      const cards = $('#ledgerCards');
+      if (cards) cards.innerHTML = `<div class="empty">${emptyTip}</div>`;
       return;
     }
 
@@ -500,21 +604,48 @@
       <tr data-open="${c.id}" class="${state.selectedId === c.id ? 'active-row' : ''}">
         <td><button class="pin-btn ${pins[c.id] ? 'on' : ''}" data-pin="${c.id}" type="button" title="收藏">${pins[c.id] ? '★' : '☆'}</button></td>
         <td>
-          <strong>${c.shortName}</strong>
-          <div class="tag-row"><span class="tag">${c.region}</span></div>
+          <div class="cell-title">${c.shortName}</div>
+          <div class="tag-row cell-sub"><span class="tag">${c.region}</span></div>
         </td>
         <td>
-          ${c.project}
-          <div class="tag-row"><span class="tag">${c.category}</span></div>
+          <div>${c.project}</div>
+          <div class="tag-row cell-sub"><span class="tag">${c.category}</span></div>
         </td>
-        <td>${feeShort(c)}</td>
+        <td class="fee-cell">${feeShort(c)}</td>
         <td>${c.entity}</td>
         <td>${statusBadge(c.status)}</td>
         <td>${c.follower}</td>
-        <td>${c.nextStep}</td>
+        <td class="next-cell">${c.nextStep}</td>
       </tr>`
       )
       .join('');
+
+    const cardsEl = $('#ledgerCards');
+    if (cardsEl) {
+      cardsEl.innerHTML = rows
+        .map(
+          (c) => `
+        <article class="ledger-card ${state.selectedId === c.id ? 'active' : ''}" data-open="${c.id}">
+          <div class="ledger-card-hd">
+            <div>
+              <div class="ledger-card-title">${c.shortName}</div>
+              <div class="tag-row">
+                <span class="tag">${c.region || '—'}</span>
+                <span class="tag">${c.entity || '—'}</span>
+              </div>
+            </div>
+            <button class="pin-btn ${pins[c.id] ? 'on' : ''}" data-pin="${c.id}" type="button" title="收藏">${pins[c.id] ? '★' : '☆'}</button>
+          </div>
+          <div class="ledger-card-project">${c.project}</div>
+          <div class="ledger-card-meta">
+            ${statusBadge(c.status)}
+            <span class="fee-cell">${feeShort(c)}</span>
+          </div>
+          <div class="ledger-card-next">${c.nextStep}</div>
+        </article>`
+        )
+        .join('');
+    }
   }
 
   function renderEntityPage() {
@@ -603,20 +734,19 @@
       )
       .join('');
 
-    const focus = [
-      ...DATA.bossTodos.priority.slice(0, 3),
-      'c18',
-      'c06',
-    ]
+    const focus = [...DATA.bossTodos.priority.slice(0, 3), 'c18', 'c06']
       .map(byId)
       .filter(Boolean);
     $('#focusList').innerHTML =
-      `<div class="panel-hd" style="padding:0 0 8px"><h3 style="font-size:.9rem;margin:0">今日重点跟进</h3></div>` +
+      `<div class="section-label">今日重点跟进</div>` +
       focus
         .map(
           (c) => `
       <div class="focus-item" data-open="${c.id}">
-        <span>${c.shortName} · ${c.nextStep}</span>
+        <div class="focus-main">
+          <div class="focus-name">${c.shortName}</div>
+          <div class="focus-step">${c.nextStep}</div>
+        </div>
         ${statusBadge(c.status)}
       </div>`
         )
@@ -692,6 +822,21 @@
     toast(role === 'staff' ? '已切换员工视图' : '已切换老板视图');
   }
 
+  function isMobileLayout() {
+    return window.matchMedia('(max-width: 860px)').matches;
+  }
+
+  function setSidebarOpen(open) {
+    const sidebar = $('#sidebar');
+    const backdrop = $('#sidebarBackdrop');
+    sidebar.classList.toggle('open', open);
+    if (backdrop) {
+      backdrop.hidden = !open;
+      backdrop.classList.toggle('show', open);
+    }
+    document.body.classList.toggle('sidebar-open', open && isMobileLayout());
+  }
+
   function setView(view) {
     state.view = view;
     $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
@@ -699,7 +844,7 @@
     const meta = VIEW_META[view];
     $('#viewTitle').textContent = meta.title;
     $('#viewSub').textContent = meta.sub;
-    $('#sidebar').classList.remove('open');
+    setSidebarOpen(false);
 
     if (view === 'dashboard') {
       renderDashboard();
@@ -875,7 +1020,29 @@
   function tickClock() {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
-    $('#liveClock').textContent = `本地时间 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    $('#liveClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  function resizeChartsDuringNavAnim() {
+    const started = performance.now();
+    const tick = (now) => {
+      Object.values(charts).forEach((c) => c.resize());
+      if (now - started < 380) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function setNavCollapsed(collapsed, { persist = true, toastTip = false } = {}) {
+    const app = document.querySelector('.app');
+    const toggle = $('#navToggle');
+    app.classList.toggle('nav-collapsed', collapsed);
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      toggle.title = collapsed ? '展开菜单' : '收起菜单';
+    }
+    if (persist) localStorage.setItem(NAV_COLLAPSED_KEY, collapsed ? '1' : '0');
+    resizeChartsDuringNavAnim();
+    if (toastTip) toast(collapsed ? '侧栏已收起' : '侧栏已展开');
   }
 
   function bindEvents() {
@@ -891,14 +1058,55 @@
       setRole(btn.dataset.role);
     });
 
-    $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+    $('#navToggle').addEventListener('click', () => {
+      const collapsed = !document.querySelector('.app').classList.contains('nav-collapsed');
+      setNavCollapsed(collapsed, { toastTip: true });
+    });
+
+    $('#menuBtn').addEventListener('click', () => {
+      setSidebarOpen(!$('#sidebar').classList.contains('open'));
+    });
+
+    $('#sidebarBackdrop')?.addEventListener('click', () => setSidebarOpen(false));
     $('#cmdOpenBtn').addEventListener('click', openCmd);
     $('#refreshBtn').addEventListener('click', () => {
+      const btn = $('#refreshBtn');
+      btn.classList.add('is-spinning');
       renderDashboard();
       renderTodoSummary();
       renderLedger();
+      renderWorkbench();
+      tickClock();
       toast('看板已刷新');
+      setTimeout(() => btn.classList.remove('is-spinning'), 600);
     });
+    $('#itemCountChip').addEventListener('click', () => {
+      state.favOnly = false;
+      localStorage.setItem(FAV_ONLY_KEY, '0');
+      goLedger({ filter: 'all', status: 'all', query: '' });
+      $('#searchInput').value = '';
+      toast('已进入全部合同台账');
+    });
+
+    $('#alertChip').addEventListener('click', () => {
+      setView('dashboard');
+      const focusAlerts = () => {
+        const panel = $('#alertPanel') || $('#alertList')?.closest('.panel');
+        if (!panel) return;
+        const topbar = document.querySelector('.topbar');
+        const offset = isMobileLayout() ? (topbar?.offsetHeight || 12) + 12 : 16;
+        const top = panel.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        panel.classList.remove('is-flash');
+        void panel.offsetWidth;
+        panel.classList.add('is-flash');
+        setTimeout(() => panel.classList.remove('is-flash'), 1000);
+      };
+      // 等驾驶舱渲染/图表初始化后再定位，避免手机端滚偏
+      requestAnimationFrame(() => setTimeout(focusAlerts, isMobileLayout() ? 120 : 40));
+      toast(`共 ${DATA.alerts.length} 条风险预警`);
+    });
+
     $('#favOnlyBtn').addEventListener('click', () => {
       state.favOnly = !state.favOnly;
       localStorage.setItem(FAV_ONLY_KEY, state.favOnly ? '1' : '0');
@@ -911,6 +1119,8 @@
       state.status = 'all';
       state.query = '';
       state.sortKey = null;
+      state.favOnly = false;
+      localStorage.setItem(FAV_ONLY_KEY, '0');
       $('#searchInput').value = '';
       renderLedger();
       toast('筛选已清空');
@@ -1044,6 +1254,12 @@
 
     document.addEventListener('keydown', (e) => {
       const cmdOpen = $('#cmdPalette').classList.contains('open');
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        const collapsed = !document.querySelector('.app').classList.contains('nav-collapsed');
+        setNavCollapsed(collapsed, { toastTip: true });
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         cmdOpen ? closeCmd() : openCmd();
@@ -1052,6 +1268,12 @@
       if (e.key === 'Escape') {
         if (cmdOpen) closeCmd();
         else closeModal();
+        return;
+      }
+      const kpiEl = e.target.closest('[data-kpi]');
+      if (kpiEl && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        kpiEl.click();
         return;
       }
       if (!cmdOpen) return;
@@ -1081,14 +1303,25 @@
 
     window.addEventListener('resize', () => {
       Object.values(charts).forEach((c) => c.resize());
+      if (!isMobileLayout()) setSidebarOpen(false);
+    });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => Object.values(charts).forEach((c) => c.resize()), 180);
     });
   }
 
   function init() {
     disposeUnused();
     $('#asOfLabel').textContent = DATA.meta.asOf;
-    $('#itemCountChip').textContent = `涉及事项 ${DATA.kpis.totalItems} 项`;
+    $('#itemCountChip').textContent = `事项 ${DATA.kpis.totalItems}`;
     $('#disclaimer').textContent = DATA.meta.disclaimer;
+    setNavCollapsed(localStorage.getItem(NAV_COLLAPSED_KEY) === '1', { persist: false });
+    // 仅看收藏但本地没有任何收藏时，自动退出该过滤，避免台账空白误解
+    if (state.favOnly && !Object.values(getPins()).some(Boolean)) {
+      state.favOnly = false;
+      localStorage.setItem(FAV_ONLY_KEY, '0');
+    }
     renderTodoSummary();
     renderDashboard();
     renderTodoColumns('#bossTodoFull');
