@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>创经智库 · 经营管理工作台 V1.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">创</div>
+          <h1>创经智库</h1>
+          <p>经营管理工作台 V1.0<br />合同签订 · 经营跟进驾驶舱</p>
+        </div>
+
+        <div class="role-switch" id="roleSwitch" role="group" aria-label="视图角色">
+          <button type="button" class="role-btn active" data-role="boss">老板视图</button>
+          <button type="button" class="role-btn" data-role="staff">员工视图</button>
+        </div>
+
+        <nav class="nav" id="nav">
+          <button class="nav-btn active" data-view="dashboard">
+            <span class="dot"></span>经营驾驶舱
+          </button>
+          <button class="nav-btn" data-view="todos">
+            <span class="dot"></span>章总待办
+            <em class="nav-badge" id="todoBadge">0</em>
+          </button>
+          <button class="nav-btn" data-view="ledger">
+            <span class="dot"></span>合同台账
+          </button>
+          <button class="nav-btn" data-view="entities">
+            <span class="dot"></span>签约主体
+          </button>
+          <button class="nav-btn" data-view="workbench">
+            <span class="dot"></span>员工工作台
+            <em class="nav-badge soft" id="taskBadge">0</em>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <strong>数据截止</strong>
+          <span id="asOfLabel">2026-11-26</span>
+          <div class="live-clock" id="liveClock">—</div>
+          <button class="btn btn-ghost sidebar-refresh" id="refreshBtn" type="button">
+            刷新看板
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <button class="btn mobile-nav-toggle" id="menuBtn" type="button">菜单</button>
+            <h2 id="viewTitle">经营驾驶舱</h2>
+            <div class="sub" id="viewSub">一页看清签约进度、待签金额与需要决策事项</div>
+          </div>
+          <div class="topbar-actions">
+            <button class="chip search-trigger" id="cmdOpenBtn" type="button" title="Ctrl / ⌘ + K">
+              ⌕ 全局搜索 <kbd>⌘K</kbd>
+            </button>
+            <span class="chip" id="itemCountChip">涉及事项 21 项</span>
+            <span class="chip pulse-chip" id="alertChip">预警 0</span>
+            <button class="btn" id="favOnlyBtn" type="button">仅看收藏</button>
+            <button class="btn btn-primary" id="copySummaryBtn" type="button">
+              复制经营摘要
+            </button>
+          </div>
+        </div>
+
+        <!-- 经营驾驶舱 -->
+        <section class="view active" id="view-dashboard">
+          <div class="grid grid-5" id="kpiGrid"></div>
+
+          <div class="grid dash-mid" style="margin-top: 16px">
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>签约转化漏斗</h3>
+                <span class="hint">点击阶段下钻台账</span>
+              </div>
+              <div class="panel-bd">
+                <div class="chart" id="funnelChart"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>状态分布</h3>
+                <span class="hint">点击扇区筛选</span>
+              </div>
+              <div class="panel-bd">
+                <div class="chart" id="donutChart"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>风险预警中心</h3>
+                <button class="btn btn-ghost" data-jump="todos" type="button">去处理</button>
+              </div>
+              <div class="panel-bd alert-scroll" id="alertList"></div>
+            </div>
+          </div>
+
+          <div class="grid dash-bottom" style="margin-top: 16px">
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>固定金额趋势</h3>
+                <span class="hint">已签 vs 待签（万元）</span>
+              </div>
+              <div class="panel-bd">
+                <div class="chart chart-tall" id="trendChart"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>签约主体结构</h3>
+                <span class="hint">单位：万元</span>
+              </div>
+              <div class="panel-bd">
+                <div class="chart chart-tall" id="entityChart"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>跟进动态</h3>
+                <span class="hint">最近业务动作</span>
+              </div>
+              <div class="panel-bd">
+                <div class="timeline" id="activityFeed"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top: 16px">
+            <div class="panel-hd">
+              <h3>近期重点待办</h3>
+              <div class="hd-actions">
+                <button class="btn btn-ghost" data-jump="todos" type="button">全部待办</button>
+              </div>
+            </div>
+            <div class="panel-bd">
+              <div class="todo-cols" id="dashboardTodos"></div>
+            </div>
+          </div>
+
+          <p class="disclaimer" id="disclaimer"></p>
+        </section>
+
+        <!-- 章总待办 -->
+        <section class="view" id="view-todos">
+          <div class="todo-summary" id="todoSummary"></div>
+          <div class="panel" style="margin-top: 14px">
+            <div class="panel-hd">
+              <h3>按老板行动分类</h3>
+              <span class="hint">可标记「今日已处理」，状态仅保存在本机</span>
+            </div>
+            <div class="panel-bd">
+              <div class="todo-cols" id="bossTodoFull"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 合同台账 -->
+        <section class="view" id="view-ledger">
+          <div class="panel">
+            <div class="panel-bd">
+              <div class="toolbar">
+                <div class="search">
+                  <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="搜索企业、项目、签约主体或跟进人"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="tabs" id="filterTabs">
+                  <button class="tab active" data-filter="all" type="button">全部</button>
+                  <button class="tab" data-filter="boss_todo" type="button">章总待办</button>
+                  <button class="tab" data-filter="normal" type="button">正常推进</button>
+                  <button class="tab" data-filter="deferred" type="button">暂缓及其他</button>
+                  <button class="tab" data-filter="signed" type="button">已签订</button>
+                </div>
+                <select id="statusSelect" class="select" aria-label="状态筛选">
+                  <option value="all">全部状态</option>
+                  <option value="pending_sign">待签订</option>
+                  <option value="draft_needed">待拟定</option>
+                  <option value="sealing">待回传盖章</option>
+                  <option value="negotiating">商务洽谈</option>
+                  <option value="deferred">暂缓</option>
+                  <option value="terminated">已终止</option>
+                  <option value="signed">已签订</option>
+                </select>
+                <span class="count-pill" id="resultCount">当前显示 0 / 21 条</span>
+                <button class="btn" id="clearFilterBtn" type="button">清空筛选</button>
+                <button class="btn" id="exportCsvBtn" type="button">导出 CSV</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="th-pin"></th>
+                      <th data-sort="shortName" class="sortable">企业</th>
+                      <th data-sort="project" class="sortable">项目</th>
+                      <th data-sort="feeFixed" class="sortable">服务费</th>
+                      <th data-sort="entity" class="sortable">签约主体</th>
+                      <th data-sort="status" class="sortable">状态</th>
+                      <th data-sort="follower" class="sortable">跟进人</th>
+                      <th>下一步</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledgerBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 签约主体 -->
+        <section class="view" id="view-entities">
+          <div class="grid grid-2">
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>各主体固定金额服务费</h3>
+                <span class="hint">已签 / 待签拆分</span>
+              </div>
+              <div class="panel-bd">
+                <div class="chart chart-tall" id="entityPageChart"></div>
+                <div
+                  class="detail-item"
+                  style="margin-top: 16px; background: var(--teal-soft); border-color: transparent"
+                >
+                  <div class="k">固定金额已签 + 待签合计（不含暂缓项）</div>
+                  <div class="v" style="font-size: 1.4rem" id="entityTotal">131.7 万元</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>主体下合同明细</h3>
+                <span class="hint">点击主体或图表筛选</span>
+              </div>
+              <div class="panel-bd">
+                <div class="tabs" id="entityTabs" style="margin-bottom: 12px"></div>
+                <div class="mini-cards" id="entityContracts"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 员工工作台 -->
+        <section class="view" id="view-workbench">
+          <div class="grid workbench-top" id="workbenchStats"></div>
+          <div class="grid grid-2" style="margin-top: 16px">
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>今日 / 本周任务</h3>
+                <span class="hint">勾选后本地记住完成状态</span>
+              </div>
+              <div class="panel-bd">
+                <div class="task-list" id="taskList"></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-hd">
+                <h3>快捷入口 & 我的跟进</h3>
+                <span class="hint">一键进入对应台账切片</span>
+              </div>
+              <div class="panel-bd">
+                <div class="mini-cards" id="quickLinks"></div>
+                <div class="focus-list" id="focusList" style="margin-top: 14px"></div>
+                <p class="disclaimer" style="margin-top: 14px">
+                  员工端原则：每天只维护自己的工作记录；客户、项目、合同通过关联自动汇总，不再重复填表。
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 详情抽屉 -->
+    <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal drawer">
+        <div class="modal-hd">
+          <div>
+            <h3 id="modalTitle">—</h3>
+            <div class="company" id="modalCompany">—</div>
+          </div>
+          <div class="modal-hd-actions">
+            <button class="btn" id="modalPinBtn" type="button">收藏</button>
+            <button class="btn" id="modalLedgerBtn" type="button">台账定位</button>
+            <button class="icon-btn" id="modalClose" type="button" aria-label="关闭">✕</button>
+          </div>
+        </div>
+        <div class="modal-bd">
+          <div class="detail-grid" id="modalBody"></div>
+          <div class="panel-hd" style="padding-left: 0; padding-right: 0">
+            <h3>跟进时间线</h3>
+          </div>
+          <div class="timeline" id="modalTimeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 命令面板 -->
+    <div class="cmd-backdrop" id="cmdPalette" aria-hidden="true">
+      <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="全局搜索">
+        <input
+          id="cmdInput"
+          type="search"
+          placeholder="搜索企业 / 项目 / 跳转页面 / 待办…"
+          autocomplete="off"
+        />
+        <div class="cmd-hint">↑↓ 选择 · Enter 打开 · Esc 关闭</div>
+        <div class="cmd-list" id="cmdList"></div>
+      </div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+    <script src="./js/data.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
